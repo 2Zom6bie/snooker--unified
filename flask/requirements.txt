@@ -1,0 +1,11 @@
+# Flask AI 中台运行时依赖（均为纯 Python / 有预编译 wheel，安装快）
+Flask==3.0.3
+Flask-Cors==4.0.1
+pymysql==1.1.1
+pandas==2.2.2
+numpy==1.26.4
+APScheduler==3.10.4
+redis==5.0.7
+requests==2.32.3
+# 注意：scrapy 仅用于可选爬虫示例（snooker_scrapy/），不纳入运行时，
+# 单独见 requirements-crawler.txt，避免巨型依赖树（Twisted/lxml 编译）拖慢部署。
