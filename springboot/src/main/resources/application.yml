@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: snooker-gateway
+  datasource:
+    url: jdbc:mysql://localhost:3306/snooker?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false
+    username: snooker
+    password: YourDbPassword
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Shanghai
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# Flask AI 中台地址（AI 预测/摘要转发目标）。留空则使用本服务确定性兜底预测。
+flask:
+  ai-url: http://localhost:5000
+
+jwt:
+  secret: "SnookerAI-Gateway-Secret-Key-2026-PleaseChangeMe!!"
+  expiration-hours: 24
+
+cors:
+  allowed-origins: "http://localhost:5173,http://127.0.0.1:5173"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
