@@ -1,0 +1,36 @@
+# 依赖与构建产物
+node_modules/
+target/
+__pycache__/
+*.pyc
+*.pyo
+*.class
+*.jar
+*.war
+
+# 虚拟环境
+venv/
+.venv/
+venv_snooker/
+
+# 缓存与运行日志
+crawler/cache/
+*.log
+*.tmp
+*.bak
+*.original
+
+# 本地数据与导出
+snooker-data/
+crawler/ct_frames_progress.txt
+
+# IDE / 系统
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# 本地凭据（如需用真实密码运行，请自行维护，不要提交）
+crawler/db_conf.local.py
+.env

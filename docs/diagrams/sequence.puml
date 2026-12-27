@@ -1,0 +1,60 @@
+@startuml 时序图：AI 胜率预测流程
+title 时序图 (一) AI 胜率预测流程
+
+autonumber
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+actor 用户
+participant "Vue 前端" as FE
+participant "Spring Boot<br>(网关/鉴权)" as SB
+participant "MySQL" as DB
+participant "Flask AI<br>(预测引擎)" as FL
+participant "大模型 API" as LLM
+
+用户 -> FE : 选择球员 A、B + 赛事上下文
+FE -> SB : POST /api/predict (JWT)
+SB -> SB : 校验令牌
+SB -> DB : 查 HeadToHead (历史交手)
+SB -> DB : 查 RankingRecord (近期状态)
+SB -> DB : 查 Edition / Event (赛事级别)
+SB -> FL : 转发预测请求 (结构化上下文)
+FL -> FL : 六维权重计算 (deterministic)
+alt 启用外部大模型
+  FL -> LLM : 调用 DeepSeek / Qwen (Prompt 模板)
+  LLM --> FL : 返回 胜率 + 因子 + 看点
+end
+FL --> SB : 返回 胜率 / 因子 / 叙事 / 依据
+SB -> DB : 落库 Prediction (可选)
+SB --> FE : 返回结果 (环形图数据 + 因子列表 + 看点)
+FE --> 用户 : 渲染胜率环形图 + 因子 + 看点
+@enduml
+
+@startuml 时序图：数据采集与定时同步
+title 时序图 (二) 数据采集与定时同步
+
+autonumber
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+participant "APScheduler<br>(定时)" as SCH
+participant "Flask 数据更新<br>(:5002)" as UP
+participant "CueTracker" as CT
+participant "清洗流水线" as CL
+participant "MySQL" as DB
+participant "Spring Boot" as SB
+participant "前端 (Vue)" as FE
+
+SCH -> UP : 每日定时 / 手动刷新触发
+UP -> CT : 抓取 赛事 / 球员 / 对阵 / 排名 / 资讯
+CT --> UP : 原始 HTML / JSON
+UP -> CL : 实体对齐 (球员名归一)
+CL -> CL : 奖金币种规范化 + 去重
+CL -> DB : 写入/更新 (player/event/edition/<br>matches/ranking_record/news)
+DB --> SB : 读库 (业务查询)
+SB --> FE : REST 数据
+UP -> SB : WebSocket 推送 (排名浮动 / 新赛果)
+SB --> FE : 实时动态看板更新
+@enduml

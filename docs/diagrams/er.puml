@@ -1,0 +1,172 @@
+@startuml 实体关系图 (E-R)
+title 斯诺克系统 — 实体关系图 (E-R)
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Microsoft YaHei
+hide circle
+
+' ===================== 实体 =====================
+class Player {
+  +player_id : BIGINT <<PK>>
+  name_en : VARCHAR
+  name_cn : VARCHAR
+  nickname : VARCHAR
+  nationality : VARCHAR
+  born_year : INT
+  turned_pro : INT
+  century_breaks : INT
+  ranking_titles : INT
+  triple_crown_titles : INT
+  total_titles : INT
+  photo : VARCHAR
+  wst_slug : VARCHAR
+  profile_summary : TEXT
+}
+
+class Event {
+  +event_id : BIGINT <<PK>>
+  name : VARCHAR
+  type : VARCHAR
+  level : VARCHAR
+}
+
+class Edition {
+  +edition_id : BIGINT <<PK>>
+  event_id : BIGINT <<FK>>
+  year : INT
+  venue : VARCHAR
+  prize_fund : DECIMAL
+  currency : VARCHAR
+}
+
+class Match {
+  +match_id : BIGINT <<PK>>
+  edition_id : BIGINT <<FK>>
+  round : VARCHAR
+  player1_id : BIGINT <<FK>>
+  player2_id : BIGINT <<FK>>
+  winner_id : BIGINT <<FK>>
+  score : VARCHAR
+  match_date : DATE
+}
+
+class RankingRecord {
+  +record_id : BIGINT <<PK>>
+  player_id : BIGINT <<FK>>
+  season : VARCHAR
+  rank : INT
+  points : INT
+  snapshot_date : DATE
+}
+
+class CareerEvent {
+  +id : BIGINT <<PK>>
+  player_id : BIGINT <<FK>>
+  edition_id : BIGINT <<FK>>
+  title : VARCHAR
+  year : INT
+}
+
+class PlayerCareerHighlight {
+  +id : BIGINT <<PK>>
+  player_id : BIGINT <<FK>>
+  year : INT
+  description : TEXT
+  description_cn : TEXT
+}
+
+class HeadToHead {
+  +player_a_id : BIGINT <<PK,FK>>
+  +player_b_id : BIGINT <<PK,FK>>
+  matches : INT
+  wins_a : INT
+  wins_b : INT
+  last_event : VARCHAR
+  matches_logged : INT
+}
+
+class PlayerAlias {
+  +id : BIGINT <<PK>>
+  player_id : BIGINT <<FK>>
+  alias : VARCHAR
+}
+
+class PlayerVideo {
+  +id : BIGINT <<PK>>
+  player_id : BIGINT <<FK>>
+  category : VARCHAR
+  title : VARCHAR
+  url : VARCHAR
+  cover : VARCHAR
+  source : VARCHAR
+  sort_order : INT
+  created_at : DATETIME
+}
+
+class PlayerFollow {
+  +id : BIGINT <<PK>>
+  user_id : BIGINT <<FK>>
+  player_id : BIGINT <<FK>>
+}
+
+class User {
+  +user_id : BIGINT <<PK>>
+  username : VARCHAR
+  password : VARCHAR
+  role : VARCHAR
+}
+
+class News {
+  +news_id : BIGINT <<PK>>
+  title : VARCHAR
+  source : VARCHAR
+  url : VARCHAR
+  content : TEXT
+  summary : TEXT
+  tags : VARCHAR
+  publish_time : DATETIME
+}
+
+class Prediction {
+  +prediction_id : BIGINT <<PK>>
+  player_a : VARCHAR
+  player_b : VARCHAR
+  event_context : VARCHAR
+  win_rate_a : DECIMAL
+  factors : TEXT
+  highlights : TEXT
+  model : VARCHAR
+  created_at : DATETIME
+}
+
+' ===================== 关系 =====================
+Player ||--o{ RankingRecord : "1—N 排名记录"
+Player ||--o{ CareerEvent : "1—N 夺冠记录"
+Player ||--o{ PlayerCareerHighlight : "1—N 生涯大事记"
+Player ||--o{ PlayerAlias : "1—N 别名"
+Player ||--o{ PlayerVideo : "1—N 视频"
+Player ||--o{ PlayerFollow : "1—N 被关注"
+Player ||--o{ Match : "参与 1—N (player1/2/winner)"
+Player ||--o{ HeadToHead : "A/B 双方 1—N"
+
+Event ||--o{ Edition : "1—N 届次"
+Edition ||--o{ Match : "1—N 对阵"
+Edition ||--o{ CareerEvent : "1—N 夺冠"
+
+User ||--o{ PlayerFollow : "1—N 关注"
+
+note right of Match
+  对阵树由 round + winner_id
+  递归构建（决赛 → 各轮次）
+end note
+note right of HeadToHead
+  由 Match 聚合得到，
+  供预测 / 交手对比检索
+end note
+note right of News
+  独立实体，含大模型
+  摘要(summary)与标签(tags)
+end note
+@enduml

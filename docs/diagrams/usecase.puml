@@ -1,0 +1,76 @@
+@startuml 系统用例图
+title 斯诺克赛事分析系统 — 用例图
+
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Microsoft YaHei
+
+actor 游客 as Guest
+actor 注册用户 as Member
+actor 管理员 as Admin
+actor "外部数据源<br>(CueTracker 等)" as Src
+
+rectangle "斯诺克数据可视化与智能赛事分析系统" {
+
+  ' 游客可用
+  usecase "浏览球员档案" as UC1
+  usecase "查看赛事与对阵树" as UC2
+  usecase "查看可视化大屏" as UC3
+  usecase "查看资讯动态" as UC4
+  usecase "登录 / 注册" as UC5
+
+  ' 注册用户可用
+  usecase "关注 / 取消关注球员" as UC6
+  usecase "个人中心钻取详情" as UC7
+  usecase "查看当赛季表现" as UC8
+  usecase "交手记录对比 (H2H)" as UC9
+  usecase "AI 胜率预测" as UC10
+  usecase "查看抖音集锦 / 复盘" as UC11
+
+  ' 管理员可用
+  usecase "数据更新调度" as UC12
+  usecase "爬虫 / 采集任务管理" as UC13
+  usecase "资讯聚合与摘要" as UC14
+  usecase "用户与权限管理" as UC15
+}
+
+' 游客
+Guest --> UC1
+Guest --> UC2
+Guest --> UC3
+Guest --> UC4
+Guest --> UC5
+
+' 注册用户
+Member --> UC5
+Member --> UC6
+Member --> UC7
+Member --> UC8
+Member --> UC9
+Member --> UC10
+Member --> UC11
+Member --> UC1
+Member --> UC2
+Member --> UC3
+
+' 管理员
+Admin --> UC12
+Admin --> UC13
+Admin --> UC14
+Admin --> UC15
+Admin --> UC10
+
+' 包含关系
+UC10 ..> UC9 : <<include>> 检索交手
+UC10 ..> UC8 : <<include>> 检索状态
+UC7 ..> UC6 : <<include>> 读取关注
+UC14 ..> Src : <<include>> 抓取资讯
+UC13 ..> Src : <<include>> 抓取赛事/球员
+
+note right of UC10
+  输入双球员 + 赛事上下文，
+  经 Spring 转发 Flask AI，
+  输出 胜率 / 因子 / 看点
+end note
+@enduml

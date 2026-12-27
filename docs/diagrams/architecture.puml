@@ -1,0 +1,94 @@
+@startuml 系统总体架构图
+title 斯诺克数据可视化与智能赛事分析系统 — 总体架构图
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Microsoft YaHei
+
+package "应用表现层 (Vue3 + Vite + ECharts + WebSocket)" {
+  [球员档案页]
+  [赛事 / 对阵树页]
+  [可视化大屏]
+  [AI 预测交互页]
+  [个人中心<br>(关注列表 + 钻取详情)]
+}
+
+package "业务服务层 (Spring Boot 网关 :8080)" {
+  [REST API 网关]
+  [JWT 鉴权]
+  [Player / Event / Edition 服务]
+  [Match / HeadToHead 服务]
+  [User / 权限 服务]
+  [Prediction 服务]
+  [WebSocket 实时推送]
+}
+
+package "数据工程与 AI 中台 (Flask :5000 / updater :5002)" {
+  [AI 预测引擎<br>(deterministic 六维权重 + 大模型降级)]
+  [数据更新调度<br>(APScheduler)]
+  [爬虫 / 采集适配器<br>(CueTracker 等)]
+  [清洗流水线<br>(实体对齐 / 奖金规范)]
+}
+
+package "数据存储层 (MySQL :3306 + Redis :6379)" {
+  database "MySQL 主业务库" {
+    [player / event / edition]
+    [matches / ranking_record]
+    [head_to_head / career_event]
+    [player_career_highlight / player_video]
+    [player_alias / player_follow]
+    [news / prediction / user]
+  }
+  [Redis<br>(缓存 / 去重 / 限流)]
+}
+
+cloud "外部数据源" {
+  [CueTracker]
+  [Snooker.org (预留)]
+  [大模型 API<br>(DeepSeek / Qwen)]
+}
+
+' 应用表现层 -> 业务服务层
+[球员档案页] --> [REST API 网关]
+[赛事 / 对阵树页] --> [REST API 网关]
+[可视化大屏] --> [REST API 网关]
+[AI 预测交互页] --> [REST API 网关]
+[个人中心<br>(关注列表 + 钻取详情)] --> [REST API 网关]
+
+' 业务服务层内部
+[REST API 网关] --> [JWT 鉴权]
+[REST API 网关] --> [Player / Event / Edition 服务]
+[REST API 网关] --> [Match / HeadToHead 服务]
+[REST API 网关] --> [User / 权限 服务]
+[REST API 网关] --> [Prediction 服务]
+[WebSocket 实时推送] --> [可视化大屏]
+
+' 业务服务层 -> 数据存储层
+[Player / Event / Edition 服务] --> [MySQL 主业务库]
+[Match / HeadToHead 服务] --> [MySQL 主业务库]
+[User / 权限 服务] --> [MySQL 主业务库]
+[Prediction 服务] --> [MySQL 主业务库]
+[Prediction 服务] --> [Redis<br>(缓存 / 去重 / 限流)]
+
+' 业务服务层 <-> AI 中台
+[Prediction 服务] --> [AI 预测引擎<br>(deterministic 六维权重 + 大模型降级)]
+[WebSocket 实时推送] --> [数据更新调度<br>(APScheduler)]
+
+' AI 中台 -> 数据存储层
+[AI 预测引擎<br>(deterministic 六维权重 + 大模型降级)] --> [MySQL 主业务库]
+[数据更新调度<br>(APScheduler)] --> [爬虫 / 采集适配器<br>(CueTracker 等)]
+[爬虫 / 采集适配器<br>(CueTracker 等)] --> [清洗流水线<br>(实体对齐 / 奖金规范)]
+[清洗流水线<br>(实体对齐 / 奖金规范)] --> [MySQL 主业务库]
+[数据更新调度<br>(APScheduler)] --> [Redis<br>(缓存 / 去重 / 限流)]
+
+' 外部数据源
+[爬虫 / 采集适配器<br>(CueTracker 等)] --> [CueTracker]
+[爬虫 / 采集适配器<br>(CueTracker 等)] --> [Snooker.org (预留)]
+[AI 预测引擎<br>(deterministic 六维权重 + 大模型降级)] --> [大模型 API<br>(DeepSeek / Qwen)]
+
+note bottom of "MySQL 主业务库"
+  双后端职责：Flask 负责写入/同步，
+  Spring Boot 负责读取，前端统一经网关
+end note
+@enduml
